@@ -2,10 +2,11 @@ import {lessons} from './content.js'
 import {genetics} from './genetics.js'
 import {foundations} from './foundations.js'
 import {clinical} from './clinical.js'
+import {integration} from './integration.js'
 
 // Keep the four original lab entries at the front, including the home lesson.
 export const featured = ['tca','transcription','replication','translation']
-const topics = [...lessons, ...genetics, ...foundations, ...clinical]
+const topics = [...lessons, ...genetics, ...foundations, ...integration, ...clinical]
 const byId = new Map(topics.map(l => [l.id, l]))
 export const find = id => byId.get(id)
 export const library = [...featured.map(find), ...topics.filter(l => !featured.includes(l.id))]

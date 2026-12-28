@@ -34,3 +34,8 @@ test('search ranks titles first and includes Greek symbols, subscripts and detai
   assert.equal(search('  ').length, library.length)
   assert.deepEqual(search('no-such-lesson-xyz'), [])
 })
+
+test('each of the 33 reference chapters has a dedicated lesson', () => {
+  const covered = new Set(library.map(lesson => Number(lesson.source.section.match(/^Ch\. (\d+)/)[1])))
+  for (let chapter=1; chapter<=33; chapter++) assert.ok(covered.has(chapter),'chapter '+chapter)
+})
