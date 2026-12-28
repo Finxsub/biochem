@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {library, find, search, totalSteps} from '../src/catalog.js'
+import {library, find, search, totalSteps, chapterOf, chapters} from '../src/catalog.js'
 
 test('lesson links and review IDs stay unique and usable', () => {
   assert.equal(library[0].id,'tca')
@@ -36,6 +36,8 @@ test('search ranks titles first and includes Greek symbols, subscripts and detai
 })
 
 test('each of the 33 reference chapters has a dedicated lesson', () => {
-  const covered = new Set(library.map(lesson => Number(lesson.source.section.match(/^Ch\. (\d+)/)[1])))
+  const covered = new Set(library.map(chapterOf))
+  assert.equal(chapters.length,33)
+  assert.equal(covered.size,33)
   for (let chapter=1; chapter<=33; chapter++) assert.ok(covered.has(chapter),'chapter '+chapter)
 })

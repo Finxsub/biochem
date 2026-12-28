@@ -1,5 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react'
-import {Eye,EyeOff,Lightbulb,ArrowRight,Check,RotateCcw,BookOpen,StickyNote,Files,Stethoscope,Dna,FlaskConical,BookMarked,Microscope} from 'lucide-react'
+import {Eye,EyeOff,Lightbulb,ArrowRight,Check,RotateCcw,BookOpen,StickyNote,Files,Stethoscope,Dna,FlaskConical,BookMarked} from 'lucide-react'
 import {layers,pad} from './Viewer'
 function Molecule(){
   const points=[[33,66,0],[73,40,0],[116,65,0],[158,39,0],[4,42,1],[36,102,1],[76,5,1],[159,4,1],[194,60,1],[114,99,2],[135,79,2]]
@@ -11,7 +11,8 @@ function Molecule(){
   </svg>
 }
 export function Source({lesson}){
- return <div className="reading"><h2>Source</h2><p>Richard A. Harvey & Denise R. Ferrier</p><h3>Lippincott’s Illustrated Reviews: Biochemistry</h3><p>5th edition</p><p>{lesson.source.section}</p><small>References use printed page numbers. Models are schematic and use relative scale.</small></div>
+ return <div className="reading"><h2>Source</h2><p>Richard A. Harvey & Denise R. Ferrier</p><h3>Lippincott’s Illustrated Reviews: Biochemistry</h3><p>5th edition</p><p>{lesson.source.section}</p><small>References use printed page numbers. Add 10 for the page number in the 533-page PDF. Models are schematic and use relative scale.</small>
+ {['tca','oxidation','etc'].includes(lesson.id)&&<p>For the modern ATP estimates, see <a target="_blank" rel="noreferrer" href="https://doi.org/10.1016/j.bbabio.2004.09.004">Hinkle’s review of mitochondrial P/O ratios</a>.</p>}</div>
 }
 function Table({rows}){
   if(!rows?.length)return null
@@ -28,20 +29,20 @@ export function Reading({lesson,go,openSource}){
   <button className="quiet" onClick={openSource}><BookMarked/>Source</button></article>
 }
 
-export default function Study({lesson,step,go,tab,setTab,visible,setVisible,mode,setMode,setPlaying,rate,open,cardKey,store,edit,reviewing}) {
+export default function Study({lesson,step,go,tab,setTab,visible,setVisible,mode,setMode,setPlaying,rate,open,cardKey,store,edit,reviewing,showNote,remaining,total}) {
  const s=lesson.steps[step],n=lesson.steps.length,gen=layers[lesson.id]
- const [hint,hinting]=useState(false),[answer,reveal]=useState(false),[note,write]=useState(false)
+ const [hint,hinting]=useState(false),[answer,reveal]=useState(false),[note,write]=useState(showNote)
  const scroll=useRef()
- useEffect(()=>{hinting(false);reveal(false);write(false);if(scroll.current)scroll.current.scrollTop=0},[step,tab])
+ useEffect(()=>{hinting(false);reveal(false);if(scroll.current)scroll.current.scrollTop=showNote?scroll.current.scrollHeight:0},[step,tab])
  const next=()=>go((step+1)%n)
  const clinical=s.clinical||lesson.clinical
  const split=clinical?.indexOf('?')??-1
  const quiz=tab==='Recall'
  return <aside className="study">
-   <div className="tabs">{['Learn','Recall','Clinical'].map(t=><button key={t} className={t===tab?'active':''} aria-pressed={t===tab} onClick={()=>{setPlaying(false);setTab(t)}}>{t}</button>)}</div>
+   <div className="tabs">{(reviewing?['Recall']:['Learn','Recall','Clinical']).map(t=><button key={t} className={t===tab?'active':''} aria-pressed={t===tab} onClick={()=>{setPlaying(false);setTab(t)}}>{t}</button>)}{reviewing&&<span role="status">Question {total-remaining+1} of {total}</span>}</div>
    <div className="inside" ref={scroll}>
     <div className="overline">{gen?'Stage':'Step'} {pad(step+1)} / {pad(n)}{reviewing?' · Review':''}</div>
-    <div className="segments">{lesson.steps.map((_,i)=><button key={i} aria-label={'Open step '+(i+1)} onClick={()=>go(i)} className={i<=step?'lit':''}/>)}</div>
+    <div className="segments">{lesson.steps.map((_,i)=><button key={i} disabled={reviewing} aria-label={'Open step '+(i+1)} onClick={()=>go(i)} className={i<=step?'lit':''}/>)}</div>
     {quiz&&!answer&&<>
       <div className="prompt">
         {lesson.id==='tca'&&step===0?<Molecule/>:gen?<Dna size={82} strokeWidth={1.25}/>:<FlaskConical size={75} strokeWidth={1.25}/>}
@@ -49,7 +50,7 @@ export default function Study({lesson,step,go,tab,setTab,visible,setVisible,mode
       </div>
       <h2>{s.question}</h2>
       <p className="muted">{hint?s.hint:lesson.id==='tca'&&step===0?'Try to recall the product before revealing it.':'Think through the answer before revealing it.'}</p>
-      <div className="actions"><button className="primary" onClick={()=>{setPlaying(false);reveal(true)}}><Eye/>Reveal answer</button>
+      <div className="actions"><button className="primary" onClick={()=>{setPlaying(false);reveal(true);scroll.current.scrollTop=0}}><Eye/>Reveal answer</button>
       <button className="quiet" onClick={()=>hinting(!hint)}><Lightbulb/>{hint?'Hide hint':'Show hint'}</button></div>
     </>}
     {quiz&&answer&&<><h2>{s.name}</h2><p className="answer">{s.answer}</p><p>{s.detail}</p>
@@ -60,6 +61,7 @@ export default function Study({lesson,step,go,tab,setTab,visible,setVisible,mode
         <button className="quiet" onClick={()=>reveal(false)}>Hide answer</button></div></>}
     {tab==='Learn'&&<>
       <h2>{s.name}</h2>
+      {s.product&&<div className="outcome"><ArrowRight/>{s.product}</div>}
       {gen&&mode==='3D view'&&<div className="layers">{gen.map((name,i)=><button key={name} aria-pressed={visible[i]} onClick={()=>setVisible(visible.map((v,j)=>i===j?!v:v))}><i/>{name}{visible[i]?<Eye/>:<EyeOff/>}</button>)}</div>}
       <p className={gen?'case':'answer'}>{s.answer}</p>
       <p>{s.detail}</p>
@@ -74,7 +76,7 @@ export default function Study({lesson,step,go,tab,setTab,visible,setVisible,mode
    </div>
    <div className="panel-foot">
     <button onClick={()=>open('Source')}><BookMarked/> Source</button>
-    <button onClick={()=>{write(!note);requestAnimationFrame(()=>{if(!note&&scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight})}}><StickyNote/> {store.notes[cardKey]?'My note':'Note'}</button>
+    <button aria-expanded={note} onClick={()=>{setPlaying(false);write(!note);requestAnimationFrame(()=>{if(!note&&scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight})}}><StickyNote/> {store.notes[cardKey]?'My note':'Note'}</button>
    </div>
  </aside>
 }

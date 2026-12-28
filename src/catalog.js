@@ -32,3 +32,16 @@ export function search(query) {
   return index.filter(({text}) => terms.every(term => text.includes(term)))
     .sort((a,b) => rank(a) - rank(b)).map(row => row.lesson)
 }
+
+// Primary citation determines the chapter filter. Secondary sources stay searchable.
+export const chapterOf = lesson => Number(lesson.source.section.match(/^Ch\. (\d+)/)[1])
+export const chapters = [
+  'Amino acids', 'Protein structure', 'Globular proteins', 'Fibrous proteins', 'Enzymes',
+  'Bioenergetics', 'Carbohydrates', 'Glycolysis', 'TCA cycle', 'Gluconeogenesis',
+  'Glycogen', 'Simple sugars', 'Pentose phosphate pathway', 'Glycoconjugates',
+  'Dietary lipids', 'Fatty acids and triacylglycerols', 'Complex lipids', 'Cholesterol and steroids',
+  'Nitrogen disposal', 'Amino acid metabolism', 'Amino acid derivatives', 'Nucleotides',
+  'Insulin and glucagon', 'Fed and fasting states', 'Diabetes', 'Obesity', 'Nutrition',
+  'Vitamins', 'DNA structure and repair', 'RNA processing', 'Protein synthesis',
+  'Gene regulation', 'Biotechnology and disease'
+]
