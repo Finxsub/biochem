@@ -1,11 +1,13 @@
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const v = new THREE.Vector3()
-export async function createScene(el, id, control) {
-  const {createModel} = await (id === 'tca' ? import('./models/mito.js') : import('./models/genetics.js'))
+export async function createScene(el, id, control, count) {
+  const {createModel} = await (count ? import('./models/pathway.js') : id === 'tca' ? import('./models/mito.js') : import('./models/genetics.js'))
   if(!el.isConnected)return
   const canvas = el.querySelector('canvas')
-  const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
+  const context=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'})
+  if(!context)throw new Error('WebGL 2 unavailable')
+  const renderer = new THREE.WebGLRenderer({canvas,context,alpha:true})
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(36,1,.05,100)
   camera.position.set(0,0,6)
@@ -15,9 +17,11 @@ export async function createScene(el, id, control) {
   orbit.rotateSpeed=.72
   orbit.minDistance=2.75
   orbit.maxDistance=11
-  const model=createModel(THREE,scene,id)
+  const model=createModel(THREE,scene,id,count)
   let time=0, frame=0, last=0, needs=true, reset=control.current.reset, quality=1, prev=''
-  const labels=Array.from(el.querySelectorAll('.anchor'))
+  const area=el.querySelector('.path-area')
+  const labels=Array.from(el.querySelectorAll(area?'.path-stop':'.anchor'))
+  let dx=0,dy=0,width,height
   const resize=()=>{
     const {clientWidth:w,clientHeight:h}=el
     if(!w||!h)return
@@ -25,11 +29,22 @@ export async function createScene(el, id, control) {
     renderer.setSize(w,h,false)
     camera.aspect=w/h
     camera.fov=Math.atan(Math.tan(Math.PI/10)*Math.max(1,1.2/camera.aspect))*360/Math.PI
+    if(area){
+      width=w
+      height=h
+      // Keep the resting model between the tools and product caption.
+      const scale=Math.min(area.clientWidth/4.6,area.clientHeight/3.05)
+      dx=area.offsetLeft
+      dy=area.offsetTop
+      camera.fov=2*Math.atan(h/(12*scale))*180/Math.PI
+      camera.setViewOffset(w,h,0,h/2-dy-area.clientHeight/2,w,h)
+    }
     camera.updateProjectionMatrix()
     needs=true
   }
   const observer=new ResizeObserver(resize)
   observer.observe(el)
+  if(area)observer.observe(area)
   resize()
   orbit.addEventListener('change',()=>{needs=true})
   function draw(t) {
@@ -49,10 +64,17 @@ export async function createScene(el, id, control) {
     labels.forEach((label,i)=>{
       if(!model.anchors?.[i])return
       v.copy(model.anchors[i]).applyMatrix4(model.root.matrixWorld).project(camera)
-      label.style.left=(50+50*v.x)+'%'
-      label.style.top=(50-50*v.y)+'%'
-      label.style.opacity=Math.abs(v.x)>.94||Math.abs(v.y)>.88?0:1
+      if(area){
+        label.style.left=((1+v.x)*width/2-dx)+'px'
+        label.style.top=((1-v.y)*height/2-dy)+'px'
+        label.style.visibility=Math.max(Math.abs(v.x),Math.abs(v.y))>1?'hidden':'visible'
+      }else{
+        label.style.left=(50+50*v.x)+'%'
+        label.style.top=(50-50*v.y)+'%'
+        label.style.opacity=Math.abs(v.x)>.94||Math.abs(v.y)>.88?0:1
+      }
     })
+    area?.classList.add('ready')
     canvas.style.opacity=1
   }
   draw(0)
@@ -70,5 +92,6 @@ export async function createScene(el, id, control) {
     })
     scene.background?.dispose?.()
     renderer.dispose()
+    renderer.forceContextLoss()
   }
 }

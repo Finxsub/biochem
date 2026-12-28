@@ -1,0 +1,26 @@
+.viewport .player :disabled{opacity:.45;cursor:default}
+.viewport button:disabled{cursor:default}
+.viewport .fallback{top:0;bottom:auto;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;text-shadow:0 1px 4px #000}
+.path-area{position:absolute;inset:clamp(52px,12cqh,80px) 2% clamp(96px,20cqh,130px);pointer-events:none;visibility:hidden}
+.path-area.ready,.path-area.flat{visibility:visible}
+.path-stop{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(29px,min(8cqh,9cqw),60px);aspect-ratio:1;pointer-events:auto;font-weight:780;font-size:clamp(15px,3.8cqh,26px);text-shadow:0 1px 3px #001919,0 0 6px #002f30}
+.path-stop[aria-current]{color:#fff8d9;font-size:clamp(18px,4.3cqh,31px);box-shadow:0 0 0 2px #ffda91,0 0 12px #ffc96988;z-index:1}
+.path-stop:enabled:hover{background:#09292ec2;color:white}
+.path-area.flat svg{width:100%;height:100%;fill:none;stroke-width:3px}
+.path-area.flat polyline{vector-effect:non-scaling-stroke}
+.path-area.flat button{background:#0c444c;border:1px solid #5edde0}
+.path-area.flat button[aria-current]{background:#176451}
+.path-label{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(51px,12cqh,86px);width:max-content;max-width:90%;display:flex;align-items:center;gap:.7em;font-size:clamp(12px,2.75cqh,19px);font-weight:600;background:#061e24e0;border:1px solid #87e1c552;color:#eafffa;padding:.42em 1em;border-radius:20px;pointer-events:none;text-align:center;z-index:2;overflow-wrap:anywhere}
+.path-label b{color:#80ffce;font-variant-numeric:tabular-nums}
+.viewport .player{padding-bottom:clamp(6px,3cqh,26px)}
+.expanded .floatArrows{bottom:clamp(51px,12cqh,86px);display:flex;gap:min(62vw,480px);background:none;pointer-events:none}
+.expanded .floatArrows button{background:#081218b0;pointer-events:auto}
+.expanded .path-label{max-width:min(60vw,470px)}
+@container (max-width:500px){
+ .path-area{inset:46px 2% 86px}
+ .path-label{bottom:49px}
+}
+@container (max-width:500px){
+ .viewport .fallback{left:calc(50% + 18px);top:18px;font-size:11px}
+ .viewport .fallback span{display:none}
+}
